@@ -39,7 +39,6 @@
 *.out
 *.app
 interpreter
-test_runner
 
 # IDE / editor
 .vscode/

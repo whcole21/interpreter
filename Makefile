@@ -8,8 +8,8 @@ OBJ      = $(SRC:src/%.cc=build/%.o)
 
 TEST_LEXER_SRC  = tests/test_lexer.cc
 TEST_PARSER_SRC = tests/test_parser.cc
-TEST_LEXER_BIN  = test_lexer
-TEST_PARSER_BIN = test_parser
+TEST_LEXER_BIN  = build/test_lexer
+TEST_PARSER_BIN = build/test_parser
 
 all: $(TARGET)
 
@@ -33,10 +33,10 @@ test-lexer: $(TEST_LEXER_BIN)
 test-parser: $(TEST_PARSER_BIN)
 	./$(TEST_PARSER_BIN)
 
-$(TEST_LEXER_BIN): $(TEST_LEXER_SRC) $(SRC)
+$(TEST_LEXER_BIN): $(TEST_LEXER_SRC) $(SRC) | build
 	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_LEXER_SRC) $(SRC) -o $(TEST_LEXER_BIN)
 
-$(TEST_PARSER_BIN): $(TEST_PARSER_SRC) $(SRC)
+$(TEST_PARSER_BIN): $(TEST_PARSER_SRC) $(SRC) | build
 	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_PARSER_SRC) $(SRC) -o $(TEST_PARSER_BIN)
 
 .PHONY: clean test test-lexer test-parser
