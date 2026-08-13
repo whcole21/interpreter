@@ -94,6 +94,11 @@ struct OutputStmt : Stmt
     std::unique_ptr<Expr> expr;
 };
 
+struct VarStmt : Stmt
+{
+    std::vector<std::string> vars;
+};
+
 
 /** @brief Abstract base class for all expression nodes. */
 struct Expr

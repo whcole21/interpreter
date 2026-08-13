@@ -1,48 +1,57 @@
 #include "token.h"
 
-std::ostream& operator<<(std::ostream& os, const TokenType& type)
+
+std::string to_string(TokenType type)
 {
     switch (type) {
-        case TokenType::NUM:          os << "NUM";         break;
-        case TokenType::ID:           os << "ID";          break;
-        case TokenType::IF:           os << "IF";          break;
-        case TokenType::WHILE:        os << "WHILE";       break;
-        case TokenType::SWITCH:       os << "SWITCH";      break;
-        case TokenType::CASE:         os << "CASE";        break;
-        case TokenType::DEFAULT:      os << "DEFAULT";     break;
-        case TokenType::FOR:          os << "FOR";         break;
-        case TokenType::VAR:          os << "VAR";         break;
-        case TokenType::ELSE:         os << "ELSE";        break;
-        case TokenType::INPUT:        os << "INPUT";       break;
-        case TokenType::OUTPUT:       os << "OUTPUT";      break;
-        case TokenType::PLUS:         os << "PLUS";        break;
-        case TokenType::MINUS:        os << "MINUS";       break;
-        case TokenType::MULT:         os << "MULT";        break;
-        case TokenType::DIV:          os << "DIV";         break;
-        case TokenType::EQUAL:        os << "EQUAL";       break;
-        case TokenType::GREATER:      os << "GREATER";     break;
-        case TokenType::LESS:         os << "LESS";        break;
-        case TokenType::NOTEQUAL:     os << "NOTEQUAL";    break;
-        case TokenType::GEQUAL:       os << "GEQUAL";      break;
-        case TokenType::LEQUAL:       os << "LEQUAL";      break;
-        case TokenType::ISEQUAL:      os << "ISEQUAL";     break;
-        case TokenType::LBRACE:       os << "LBRACE";      break;
-        case TokenType::RBRACE:       os << "RBRACE";      break;
-        case TokenType::LPAREN:       os << "LPAREN";      break;
-        case TokenType::RPAREN:       os << "RPAREN";      break;
-        case TokenType::SEMICOLON:    os << "SEMICOLON";   break;
-        case TokenType::COMMA:        os << "COMMA";       break;
-        case TokenType::COLON:        os << "COLON";       break;
-        case TokenType::END_OF_FILE:  os << "END_OF_FILE"; break;
-        default:                      os << "UNKNOWN";
+        case TokenType::NUM:          return "NUM";
+        case TokenType::ID:           return "ID";
+        case TokenType::IF:           return "if";
+        case TokenType::WHILE:        return "while";
+        case TokenType::SWITCH:       return "switch";
+        case TokenType::CASE:         return "case";
+        case TokenType::DEFAULT:      return "default";
+        case TokenType::FOR:          return "for";
+        case TokenType::VAR:          return "var";
+        case TokenType::ELSE:         return "else";
+        case TokenType::INPUT:        return "input";
+        case TokenType::OUTPUT:       return "output";
+        case TokenType::PLUS:         return "+";
+        case TokenType::MINUS:        return "-";
+        case TokenType::MULT:         return "*";
+        case TokenType::DIV:          return "/";
+        case TokenType::EQUAL:        return "=";
+        case TokenType::GREATER:      return ">";
+        case TokenType::LESS:         return "<";
+        case TokenType::NOTEQUAL:     return "<>";
+        case TokenType::GEQUAL:       return ">=";
+        case TokenType::LEQUAL:       return "<=";
+        case TokenType::ISEQUAL:      return "==";
+        case TokenType::LBRACE:       return "{";
+        case TokenType::RBRACE:       return "}";
+        case TokenType::LPAREN:       return "(";
+        case TokenType::RPAREN:       return ")";
+        case TokenType::SEMICOLON:    return ";";
+        case TokenType::COMMA:        return ",";
+        case TokenType::COLON:        return ":";
+        case TokenType::END_OF_FILE:  return "END_OF_FILE";
+        default:                      return "UNKNOWN";
     }
-
-    return os;
 }
+
 
 std::ostream& operator<<(std::ostream& os, const Token& t)
 {
-    os << t.type << "(\"" << t.lexeme << "\") at line " << t.line_no;
+    if (t.type == TokenType::NUM) {
+        os << "NUM(\"" << t.lexeme << "\") at line " << t.line_no;
+        return os;
+    }
 
+    if (t.type == TokenType::ID) {
+        os << "ID(\"" << t.lexeme << "\") at line " << t.line_no;
+        return os;
+    }
+
+    os << "'" << to_string(t.type) << "' at line " << t.line_no;
     return os;
 }
