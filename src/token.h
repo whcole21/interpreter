@@ -20,34 +20,25 @@
  */
 enum class TokenType {
     // Literals
-    NUM,
-    ID,
+    NUM, ID,
 
     // Keywords
     IF, WHILE, SWITCH, CASE, DEFAULT,
     FOR, VAR, ELSE, INPUT, OUTPUT,
 
-    // Operators
-    PLUS,      // +
-    MINUS,     // -
-    MULT,      // *
-    DIV,       // /
-    EQUAL,     // =
-    GREATER,   // >
-    LESS,      // <
-    NOTEQUAL,  // <>
-    GEQUAL,    // >=
-    LEQUAL,    // <=
-    ISEQUAL,   // ==
+    // Arithmetic Operators
+    PLUS, MINUS, MULT, DIV,
+
+    // Assignment Operator
+    EQUAL,
+
+    // Relational Operators
+    GREATER, LESS, NOTEQUAL, GEQUAL, LEQUAL, ISEQUAL,
 
     // Delimiters
-    LBRACE,    // {
-    RBRACE,    // }
-    LPAREN,    // (
-    RPAREN,    // )
-    SEMICOLON, // ;
-    COMMA,     // ,
-    COLON,     // :
+    LBRACE, RBRACE,
+    LPAREN, RPAREN,
+    SEMICOLON, COMMA, COLON,
 
     // Special
     END_OF_FILE
@@ -66,13 +57,7 @@ struct Token {
     int line_no;
 };
 
-/**
- * @brief Writes a human-readable TokenType name to an output stream.
- * @param os    The output stream.
- * @param type  The token type to print.
- * @return      Reference to the output stream (for chaining).
- */
-std::ostream& operator<<(std::ostream& os, const TokenType& type);
+std::string to_string(TokenType type);
 
 /**
  * @brief Writes a formatted Token representation to an output stream.

@@ -2,11 +2,14 @@ CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra
 TARGET   = interpreter
 SRC      = src/token.cc \
-           src/lexer.cc
+           src/lexer.cc \
+           src/parser.cc
 OBJ      = $(SRC:src/%.cc=build/%.o)
 
-TEST_SRC = tests/test_lexer.cc
-TEST_BIN = test_runner
+TEST_LEXER_SRC  = tests/test_lexer.cc
+TEST_PARSER_SRC = tests/test_parser.cc
+TEST_LEXER_BIN  = build/test_lexer
+TEST_PARSER_BIN = build/test_parser
 
 all: $(TARGET)
 
@@ -22,12 +25,20 @@ build/%.o: src/%.cc | build
 build:
 	mkdir -p build
 
-test: $(TEST_BIN)
-	./$(TEST_BIN)
+test: test-lexer test-parser
 
-$(TEST_BIN): $(TEST_SRC) $(SRC)
-	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_SRC) $(SRC) -o $(TEST_BIN)
+test-lexer: $(TEST_LEXER_BIN)
+	./$(TEST_LEXER_BIN)
 
-.PHONY: clean test
+test-parser: $(TEST_PARSER_BIN)
+	./$(TEST_PARSER_BIN)
+
+$(TEST_LEXER_BIN): $(TEST_LEXER_SRC) $(SRC) | build
+	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_LEXER_SRC) $(SRC) -o $(TEST_LEXER_BIN)
+
+$(TEST_PARSER_BIN): $(TEST_PARSER_SRC) $(SRC) | build
+	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_PARSER_SRC) $(SRC) -o $(TEST_PARSER_BIN)
+
+.PHONY: clean test test-lexer test-parser
 clean:
-	rm -rf build $(TARGET) $(TEST_BIN)
+	rm -rf build $(TARGET) $(TEST_LEXER_BIN) $(TEST_PARSER_BIN)
