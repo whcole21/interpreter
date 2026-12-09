@@ -4,6 +4,7 @@ TARGET   = interpreter
 SRC      = src/token.cc \
            src/lexer.cc \
            src/parser.cc
+HEADERS  = $(wildcard src/*.h)
 OBJ      = $(SRC:src/%.cc=build/%.o)
 
 TEST_LEXER_SRC  = tests/test_lexer.cc
@@ -16,10 +17,7 @@ all: $(TARGET)
 $(TARGET): $(OBJ) build/main.o
 	$(CXX) $(CXXFLAGS) $(OBJ) build/main.o -o $(TARGET)
 
-build/main.o: src/main.cc | build
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-build/%.o: src/%.cc | build
+build/%.o: src/%.cc $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 build:
@@ -33,12 +31,12 @@ test-lexer: $(TEST_LEXER_BIN)
 test-parser: $(TEST_PARSER_BIN)
 	./$(TEST_PARSER_BIN)
 
-$(TEST_LEXER_BIN): $(TEST_LEXER_SRC) $(SRC) | build
+$(TEST_LEXER_BIN): $(TEST_LEXER_SRC) $(SRC) $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_LEXER_SRC) $(SRC) -o $(TEST_LEXER_BIN)
 
-$(TEST_PARSER_BIN): $(TEST_PARSER_SRC) $(SRC) | build
+$(TEST_PARSER_BIN): $(TEST_PARSER_SRC) $(SRC) $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) -I src/ -I external/ $(TEST_PARSER_SRC) $(SRC) -o $(TEST_PARSER_BIN)
 
-.PHONY: clean test test-lexer test-parser
+.PHONY: all clean test test-lexer test-parser
 clean:
-	rm -rf build $(TARGET) $(TEST_LEXER_BIN) $(TEST_PARSER_BIN)
+	rm -rf build $(TARGET)

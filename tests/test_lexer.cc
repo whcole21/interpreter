@@ -494,3 +494,61 @@ TEST_CASE("lexer tokenizes adjacent operators without spaces", "[lexer]")
     REQUIRE(lexer.getToken().type == TokenType::LEQUAL);
     REQUIRE(lexer.getToken().type == TokenType::NUM);
 }
+
+
+// ============================================================
+// Streams without pushback (regression)
+// ============================================================
+
+// An unbuffered stream that refuses unget(), like piped stdin on libc++.
+// istringstream always supports pushback, so the other tests could not
+// catch a lexer that relied on it. With no get area, peek() goes through
+// underflow(), get() through uflow(), and unget() falls through to the
+// default pbackfail(), which fails.
+class NoPushbackBuf : public std::streambuf
+{
+public:
+    explicit NoPushbackBuf(std::string s) : data(std::move(s)) {}
+
+protected:
+    int_type underflow() override
+    {
+        if (pos >= data.size())
+            return traits_type::eof();
+        return traits_type::to_int_type(data[pos]);
+    }
+
+    int_type uflow() override
+    {
+        if (pos >= data.size())
+            return traits_type::eof();
+        return traits_type::to_int_type(data[pos++]);
+    }
+
+private:
+    std::string data;
+    std::size_t pos = 0;
+};
+
+
+TEST_CASE("lexer works on streams that do not support pushback", "[lexer]")
+{
+    NoPushbackBuf buf("var x;\n{ total = 42; }");
+    std::istream input(&buf);
+    Lexer lexer(input);
+
+    REQUIRE(lexer.getToken().type == TokenType::VAR);
+    REQUIRE(lexer.getToken().lexeme == "x");
+    REQUIRE(lexer.getToken().type == TokenType::SEMICOLON);
+    REQUIRE(lexer.getToken().type == TokenType::LBRACE);
+
+    Token id = lexer.getToken();
+    REQUIRE(id.lexeme == "total");
+    REQUIRE(id.line_no == 2);
+
+    REQUIRE(lexer.getToken().type == TokenType::EQUAL);
+    REQUIRE(lexer.getToken().lexeme == "42");
+    REQUIRE(lexer.getToken().type == TokenType::SEMICOLON);
+    REQUIRE(lexer.getToken().type == TokenType::RBRACE);
+    REQUIRE(lexer.getToken().type == TokenType::END_OF_FILE);
+}
