@@ -147,16 +147,10 @@ Token Lexer::scanNumber()
     t.type = TokenType::NUM;
     t.line_no = line_no;
 
-    int ch = input.get();
-    bool hasLeadingZero = ch == '0';
+    bool hasLeadingZero = input.peek() == '0';
 
-    while (std::isdigit(ch)) {
-        t.lexeme += static_cast<char>(ch);
-        ch = input.get();
-    }
-    
-    if (ch != EOF)
-        input.unget();
+    while (std::isdigit(input.peek()))
+        t.lexeme += static_cast<char>(input.get());
 
     if (hasLeadingZero)
         t.lexeme = "0";
@@ -168,29 +162,23 @@ Token Lexer::scanNumber()
 Token Lexer::scanIdentifier()
 {
     static const std::unordered_map<std::string, TokenType> keywords = {
-        {"if",      TokenType::IF},
-        {"while",   TokenType::WHILE},
-        {"switch",  TokenType::SWITCH},
-        {"case",    TokenType::CASE},
-        {"default", TokenType::DEFAULT},
-        {"for",     TokenType::FOR},
-        {"var",     TokenType::VAR},
-        {"else",    TokenType::ELSE},
-        {"input",   TokenType::INPUT},
-        {"output",  TokenType::OUTPUT},
+        { "if",      TokenType::IF },
+        { "while",   TokenType::WHILE },
+        { "switch",  TokenType::SWITCH },
+        { "case",    TokenType::CASE },
+        { "default", TokenType::DEFAULT },
+        { "for",     TokenType::FOR },
+        { "var",     TokenType::VAR },
+        { "else",    TokenType::ELSE },
+        { "input",   TokenType::INPUT },
+        { "output",  TokenType::OUTPUT },
     };
 
     Token t;
     t.line_no = line_no;
 
-    int ch = input.get();
-    while (std::isalnum(ch)) {
-        t.lexeme += static_cast<char>(ch);
-        ch = input.get();
-    }
-
-    if (ch != EOF)
-        input.unget();
+    while (std::isalnum(input.peek()))
+        t.lexeme += static_cast<char>(input.get());
 
     auto it = keywords.find(t.lexeme);
     if (it != keywords.end())
@@ -204,14 +192,12 @@ Token Lexer::scanIdentifier()
 
 void Lexer::skipWhitespace()
 {
-    int ch = input.get();
+    int ch = input.peek();
     while (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n') {
+        input.get();
         if (ch == '\n')
             line_no++;
-        ch = input.get();
+        ch = input.peek();
     }
-
-    if (ch != EOF)
-        input.unget();
 }
 
