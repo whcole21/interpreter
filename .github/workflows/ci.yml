@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Run unit tests
+        run: make test
+
+      - name: Parse example program (file and stdin)
+        run: |
+          ./interpreter examples/sum_and_classify.txt
+          ./interpreter < examples/sum_and_classify.txt
+
+      - name: Syntax errors exit with status 1
+        run: |
+          set +e
+          ./interpreter examples/syntax_error.txt
+          status=$?
+          set -e
+          text "$status" -eq 1
