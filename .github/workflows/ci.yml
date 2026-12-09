@@ -32,4 +32,4 @@ jobs:
           ./interpreter examples/syntax_error.txt
           status=$?
           set -e
-          text "$status" -eq 1
+          test "$status" -eq 1
